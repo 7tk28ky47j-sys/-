@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Бронирование ранов — Мир Денди (МСК)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-dark: #0d1510;
+      --bg-card: #f7f4e9;
+      --bg-card-soft: #ede8d5;
+      --bg-panel: #152119;
+      --bg-item: #1d2d22;
+      --text-dark: #141b16;
+      --text-muted: #556158;
+      --text-light: #f4f7f4;
+      --text-light-muted: #9eb0a3;
+      --accent: #22c55e;
+      --accent-dark: #15803d;
+      --danger: #ef4444;
+      --border-dark: #1c261f;
+      --border-light: rgba(255, 255, 255, 0.08);
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-dark);
+      color: var(--text-light);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .app-wrap {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+
+    .top-strip {
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e, #3b82f6, #a855f7);
+      margin-bottom: 14px;
+    }
+
+    .header-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-light);
+      border-radius: 22px;
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .tv-badge {
+      width: 64px;
+      height: 64px;
+      flex: 0 0 64px;
+      border-radius: 18px;
+      background: #0e1711;
+      border: 2px solid rgba(34, 197, 94, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+    }
+
+    .header-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.28);
+    }
+
+    .pill.time-pill {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 21px;
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .header-sub {
+      margin: 5px 0 0;
+      font-size: 12.5px;
+      line-height: 1.35;
+      color: var(--text-light-muted);
+    }
+
+    .booking-card {
+      background: var(--bg-card);
+      color: var(--text-dark);
+      border-radius: 26px;
+      padding: 18px 16px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      margin-bottom: 18px;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .card-heading {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .kd-tag {
+      background: var(--bg-dark);
+      color: #86efac;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .field-block {
+      margin-bottom: 18px;
+      width: 100%;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--text-dark);
+    }
+
+    .mini-btn {
+      background: #e3dec8;
+      color: var(--text-dark);
+      border: 1.5px solid #c6bfa3;
+      border-radius: 12px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mini-btn:active {
+      transform: scale(0.98);
+      background: #d5ceb2;
+    }
+
+    .text-input {
+      width: 100%;
+      max-width: 100%;
+      display: block;
+      background: #ffffff;
+      color: var(--text-dark);
+      border: 2px solid #1e2920;
+      border-radius: 16px;
+      padding: 13px 14px;
+      font-size: 16px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .text-input:focus {
+      border-color: var(--accent-dark);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+    }
+
+    .suggestions-box {
+      margin-top: 8px;
+      background: #ffffff;
+      border: 2px solid #22c55e;
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .suggestions-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip-btn {
+      border: 1.5px solid #1e2920;
+      background: var(--bg-card);
+      color: var(--text-dark);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chip-btn.active {
+      background: var(--accent);
+      color: #06210f;
+      border-color: #15803d;
+    }
+
+    .all-admins-box {
+      margin-top: 10px;
+      background: var(--bg-card-soft);
+      border: 1.5px solid #c9c1a6;
+      border-radius: 16px;
+      padding: 10px;
+    }
+
+    .helper-hint {
+      margin-top: 6px;
+      font-size: 12px;
+      line-height: 1.35;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .dt-input {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      display: block;
+      background: #ffffff;
+      color: var(--text-dark);
+      border: 2.5px solid #1e2920;
+      border-radius: 18px;
+      padding: 16px 14px;
+      font-size: 22px;
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.25;
+      min-height: 62px;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .dt-input:focus {
+      border-color: var(--accent-dark);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+    }
+
+    .busy-panel {
+      background: var(--bg-card-soft);
+      border: 1.5px solid #d2caa9;
+      border-radius: 18px;
+      padding: 13px 14px;
+      margin-bottom: 16px;
+    }
+
+    .busy-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .busy-count {
+      background: var(--bg-dark);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .busy-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 13.5px;
+    }
+
+    .busy-row {
+      background: #ffffff;
+      border: 1px solid #dcd4b8;
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .kd-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #f1ede0;
+      color: #374151;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    .error-msg {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1.5px solid #fca5a5;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .submit-btn {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 18px;
+      font-weight: 900;
+      background: var(--accent);
+      color: #052310;
+      cursor: pointer;
+      box-shadow: 0 6px 0 var(--accent-dark);
+    }
+
+    .submit-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 3px 0 var(--accent-dark);
+    }
+
+    .rule-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #cbd5e1;
+    }
+
+    .tg-btn {
+      width: 100%;
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.16);
+      color: #bbf7d0;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+
+    .tg-btn:active {
+      background: rgba(34, 197, 94, 0.26);
+    }
+
+    .schedule-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-light);
+      border-radius: 24px;
+      padding: 18px 15px;
+    }
+
+    .schedule-banner {
+      background: linear-gradient(135deg, #14532d, #0f291a);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .schedule-banner h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      line-height: 1.1;
+      font-weight: 900;
+      color: #86efac;
+    }
+
+    .dots-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .dot {
+      width: 24px;
+      height: 10px;
+      border-radius: 999px;
+      background: #22c55e;
+    }
+
+    .schedule-sub {
+      margin: 0;
+      font-size: 13px;
+      color: #dcfce7;
+    }
+
+    .date-group {
+      margin-bottom: 16px;
+    }
+
+    .date-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .date-badge {
+      font-size: 15px;
+      font-weight: 800;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #22c55e;
+      display: inline-block;
+    }
+
+    .pick-date-link {
+      background: transparent;
+      border: none;
+      color: #86efac;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .booking-item {
+      background: var(--bg-item);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 12px 13px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .booking-main {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .booking-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .booking-meta {
+      font-size: 12px;
+      color: var(--text-light-muted);
+      margin-top: 3px;
+    }
+
+    .owner-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #86efac;
+      background: rgba(34, 197, 94, 0.14);
+      padding: 2px 7px;
+      border-radius: 8px;
+      margin-top: 5px;
+    }
+
+    .foreign-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 2px 8px;
+      border-radius: 8px;
+      margin-top: 5px;
+    }
+
+    .booking-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .act-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border-radius: 11px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .act-btn.del {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      padding: 7px 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-light-muted);
+      font-size: 14px;
+      padding: 20px 10px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      background: #111827;
+      color: #ffffff;
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      z-index: 999;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      max-width: 90vw;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="top-strip"></div>
+
+    <div class="header-card">
+      <div class="tv-badge">📺</div>
+      <div class="header-meta">
+        <div class="pills-row">
+          <span class="pill">● Info Kingy's GAME</span>
+          <span class="pill time-pill" id="mskLiveBadge">🕒 МСК: --:--</span>
+        </div>
+        <h1 class="header-title">Бронирование ранов</h1>
+        <p class="header-sub">Время по МСК (UTC+3) • КД 45 мин • автоочистка прошедших ранов</p>
+      </div>
+    </div>
+
+    <div class="booking-card">
+      <div class="card-top">
+        <h2 class="card-heading">🎟️ Взять бронь</h2>
+        <span class="kd-tag">КД 45 мин</span>
+      </div>
+
+      <div class="field-block">
+        <div class="field-label-row">
+          <label class="field-label" for="adminInput">1. ИМЯ АДМИНА / ИГРОВОДА *</label>
+          <button type="button" class="mini-btn" id="toggleAllAdminsBtn">📋 Весь список (26)</button>
+        </div>
+
+        <input
+          type="text"
+          id="adminInput"
+          class="text-input"
+          placeholder="Начни вводить имя (напр. Хиро или Лун)"
+          autocomplete="off"
+        />
+
+        <div id="liveSuggestions" class="suggestions-box" style="display: none;">
+          <div class="suggestions-title">💡 Подсказки (нажми, чтобы вставить; повторный клик добавит через «и»):</div>
+          <div id="liveSuggestionsChips" class="chips-wrap"></div>
+        </div>
+
+        <div id="allAdminsPanel" class="all-admins-box" style="display: none;">
+          <div class="suggestions-title">Все 26 участников Info Kingy's GAME (клик добавляет/убирает через «и»):</div>
+          <div id="allAdminsChips" class="chips-wrap"></div>
+        </div>
+
+        <div class="helper-hint">
+          Можно написать пару букв и тапнуть по подсказке ниже, либо выбрать сразу из списка.
+        </div>
+      </div>
+
+      <div class="field-block">
+        <div class="field-label-row">
+          <label class="field-label" for="dateInput">2. ЧИСЛО (ДАТА ПО МСК) *</label>
+          <button type="button" class="mini-btn" id="setTodayMskBtn">Сегодня (МСК)</button>
+        </div>
+        <input type="date" id="dateInput" class="dt-input" />
+      </div>
+
+      <div class="field-block">
+        <div class="field-label-row">
+          <label class="field-label" for="timeInput">3. ВРЕМЯ (ПО МСК) *</label>
+        </div>
+        <input type="time" id="timeInput" class="dt-input" step="60" />
+      </div>
+
+      <div class="busy-panel">
+        <div class="busy-header">
+          <span id="busyDateTitle">📅 Занято на --.--.----:</span>
+          <span class="busy-count" id="busyCountBadge">0 ранов</span>
+        </div>
+        <ul class="busy-list" id="busySlotsList"></ul>
+      </div>
+
+      <div id="formError" class="error-msg" style="display: none;"></div>
+
+      <button type="button" class="submit-btn" id="submitBookingBtn">✅ Забронировать ран</button>
+    </div>
+
+    <div class="rule-box">
+      📺 <strong>Правило КД:</strong> между любыми двумя ранами в один день должно быть не меньше <strong>45 минут</strong>. Если ран стоит в 14:00, соседние раны можно ставить до 13:15 или с 14:45. Прошедшие по МСК раны удаляются автоматически.
+    </div>
+
+    <button type="button" class="tg-btn" id="copyTgPostBtn">📋 Скопировать пост для Telegram</button>
+
+    <div class="schedule-card">
+      <div class="schedule-banner">
+        <h2>Расписание Ранов</h2>
+        <div class="dots-row">
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+          <span class="dot"></span>
+        </div>
+        <p class="schedule-sub">Этот пост создан для того чтобы Игроводы могли спокойно брать бронь</p>
+      </div>
+
+      <div id="scheduleContainer"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" style="display: none;"></div>
+
+  <script>
+    (function () {
+      const ADMINS_26 = [
+        "Хаги", "Нарти", "Рнд", "Рен", "Глистен", "Владлен",
+        "Тенна", "Хироин", "Куркума", "Чивас", "Лют", "Солнце",
+        "Алкаш", "Вондер", "Роджер", "Бенди", "Апекс", "Кира",
+        "Флешк", "Лунии", "Джейн", "Инвалид", "Чикен", "Сабс",
+        "Бита", "Емити"
+      ];
+
+      const STORAGE_BOOKINGS_KEY = "dandys_runs_msk_v1";
+      const STORAGE_DEVICE_KEY = "dandys_device_owner_id_v1";
+      const KD_MINUTES = 45;
+
+      function getDeviceId() {
+        let id = localStorage.getItem(STORAGE_DEVICE_KEY);
+        if (!id) {
+          id = "dev_" + Math.random().toString(36).slice(2, 11) + "_" + Date.now().toString(36);
+          localStorage.setItem(STORAGE_DEVICE_KEY, id);
+        }
+        return id;
+      }
+
+      const DEVICE_ID = getDeviceId();
+
+      // Возвращает текущее время по Москве (UTC+3) в виде объекта { year, month, day, hour, minute, dateStr, timeStr, totalMinutes }
+      function getMskNow() {
+        const now = new Date();
+        const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
+        const msk = new Date(utcMs + 3 * 3600000);
+
+        const year = msk.getUTCFullYear();
+        const month = msk.getUTCMonth() + 1;
+        const day = msk.getUTCDate();
+        const hour = msk.getUTCHours();
+        const minute = msk.getUTCMinutes();
+
+        const pad = (n) => String(n).padStart(2, "0");
+        const dateStr = `${year}-${pad(month)}-${pad(day)}`;
+        const timeStr = `${pad(hour)}:${pad(minute)}`;
+        const totalMinutes = hour * 60 + minute;
+
+        return { year, month, day, hour, minute, dateStr, timeStr, totalMinutes };
+      }
+
+      function formatDisplayDate(yyyyMmDd) {
+        if (!yyyyMmDd || !/^\d{4}-\d{2}-\d{2}$/.test(yyyyMmDd)) return "--.--.----";
+        const [y, m, d] = yyyyMmDd.split("-");
+        return `${d}.${m}.${y}`;
+      }
+
+      function timeToMinutes(hhMm) {
+        if (!hhMm || !/^\d{2}:\d{2}$/.test(hhMm)) return null;
+        const [h, m] = hhMm.split(":").map(Number);
+        if (Number.isNaN(h) || Number.isNaN(m)) return null;
+        return h * 60 + m;
+      }
+
+      function minutesToTime(mins) {
+        const clamped = ((mins % 1440) + 1440) % 1440;
+        const h = Math.floor(clamped / 60);
+        const m = clamped % 60;
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+      }
+
+      function formatKdZone(hhMm) {
+        const mins = timeToMinutes(hhMm);
+        if (mins === null) return "";
+        return `${minutesToTime(mins - KD_MINUTES)}–${minutesToTime(mins + KD_MINUTES)}`;
+      }
+
+      function loadBookings() {
+        try {
+          const raw = localStorage.getItem(STORAGE_BOOKINGS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveBookings(list) {
+        localStorage.setItem(STORAGE_BOOKINGS_KEY, JSON.stringify(list));
+      }
+
+      // Удаляет раны, время которых по МСК уже прошло (например, в 15:21 удаляет бронь на 15:20)
+      function purgeExpiredMskBookings(list) {
+        const msk = getMskNow();
+        return list.filter((b) => {
+          if (!b || !b.date || !b.time) return false;
+          if (b.date < msk.dateStr) return false;
+          if (b.date > msk.dateStr) return true;
+          const bMins = timeToMinutes(b.time);
+          if (bMins === null) return false;
+          return bMins > msk.totalMinutes;
+        });
+      }
+
+      let bookings = purgeExpiredMskBookings(loadBookings());
+      saveBookings(bookings);
+
+      let editingId = null;
+      let lastMskDateStr = getMskNow().dateStr;
+
+      const adminInput = document.getElementById("adminInput");
+      const dateInput = document.getElementById("dateInput");
+      const timeInput = document.getElementById("timeInput");
+      const liveSuggestions = document.getElementById("liveSuggestions");
+      const liveSuggestionsChips = document.getElementById("liveSuggestionsChips");
+      const allAdminsPanel = document.getElementById("allAdminsPanel");
+      const allAdminsChips = document.getElementById("allAdminsChips");
+      const toggleAllAdminsBtn = document.getElementById("toggleAllAdminsBtn");
+      const setTodayMskBtn = document.getElementById("setTodayMskBtn");
+      const submitBookingBtn = document.getElementById("submitBookingBtn");
+      const formError = document.getElementById("formError");
+      const copyTgPostBtn = document.getElementById("copyTgPostBtn");
+      const mskLiveBadge = document.getElementById("mskLiveBadge");
+
+      // Инициализация даты и времени по МСК
+      const initialMsk = getMskNow();
+      dateInput.value = initialMsk.dateStr;
+      timeInput.value = initialMsk.timeStr;
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.style.display = "block";
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.style.display = "none";
+        }, 2600);
+      }
+
+      function showError(msg) {
+        formError.textContent = msg;
+        formError.style.display = "block";
+      }
+
+      function clearError() {
+        formError.textContent = "";
+        formError.style.display = "none";
+      }
+
+      function getSelectedNamesList() {
+        return adminInput.value
+          .split(/\s+и\s+|,\s*/i)
+          .map((s) => s.trim())
+          .filter(Boolean);
+      }
+
+      function toggleNameInInput(name) {
+        const current = getSelectedNamesList();
+        const idx = current.findIndex((n) => n.toLowerCase() === name.toLowerCase());
+        let nextList;
+        if (idx >= 0) {
+          nextList = current.filter((_, i) => i !== idx);
+        } else {
+          nextList = [...current, name];
+        }
+        adminInput.value = nextList.join(" и ");
+        renderSuggestions();
+        renderAllAdminsChips();
+        clearError();
+      }
+
+      function renderSuggestions() {
+        const raw = adminInput.value.trim();
+        // Берём последний фрагмент после " и " для живого поиска
+        const parts = raw.split(/\s+и\s+/i);
+        const query = (parts[parts.length - 1] || "").trim().toLowerCase();
+
+        if (!query) {
+          liveSuggestions.style.display = "none";
+          liveSuggestionsChips.innerHTML = "";
+          return;
+        }
+
+        const matches = ADMINS_26.filter((name) => name.toLowerCase().includes(query));
+        if (matches.length === 0) {
+          liveSuggestions.style.display = "none";
+          liveSuggestionsChips.innerHTML = "";
+          return;
+        }
+
+        const activeList = getSelectedNamesList().map((n) => n.toLowerCase());
+        liveSuggestionsChips.innerHTML = "";
+
+        matches.forEach((name) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isSelected = activeList.includes(name.toLowerCase());
+          btn.className = "chip-btn" + (isSelected ? " active" : "");
+          btn.textContent = isSelected ? `✓ ${name}` : name;
+
+          // pointerdown срабатывает сразу на мобильном даже при открытой клавиатуре
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            toggleNameInInput(name);
+          });
+          liveSuggestionsChips.appendChild(btn);
+        });
+
+        liveSuggestions.style.display = "block";
+      }
+
+      function renderAllAdminsChips() {
+        const activeList = getSelectedNamesList().map((n) => n.toLowerCase());
+        allAdminsChips.innerHTML = "";
+
+        ADMINS_26.forEach((name) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isSelected = activeList.includes(name.toLowerCase());
+          btn.className = "chip-btn" + (isSelected ? " active" : "");
+          btn.textContent = isSelected ? `✓ ${name}` : name;
+
+          btn.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            toggleNameInInput(name);
+          });
+          allAdminsChips.appendChild(btn);
+        });
+      }
+
+      function renderBusyForSelectedDate() {
+        const selectedDate = dateInput.value;
+        const titleEl = document.getElementById("busyDateTitle");
+        const badgeEl = document.getElementById("busyCountBadge");
+        const listEl = document.getElementById("busySlotsList");
+
+        titleEl.textContent = `📅 Занято на ${formatDisplayDate(selectedDate)}:`;
+
+        const dayBookings = bookings
+          .filter((b) => b.date === selectedDate)
+          .sort((a, b) => (timeToMinutes(a.time) || 0) - (timeToMinutes(b.time) || 0));
+
+        badgeEl.textContent = `${dayBookings.length} ранов`;
+        listEl.innerHTML = "";
+
+        if (dayBookings.length === 0) {
+          const li = document.createElement("li");
+          li.className = "empty-state";
+          li.style.padding = "8px 4px";
+          li.textContent = "На выбранную дату пока нет занятых слотов.";
+          listEl.appendChild(li);
+          return;
+        }
+
+        dayBookings.forEach((b) => {
+          const li = document.createElement("li");
+          li.className = "busy-row";
+          li.innerHTML = `
+            <span><strong>• ${b.time}</strong> — ${escapeHtml(b.admin)}</span>
+            <span class="kd-pill">КД зона: ${formatKdZone(b.time)}</span>
+          `;
+          listEl.appendChild(li);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function renderSchedule() {
+        const container = document.getElementById("scheduleContainer");
+        container.innerHTML = "";
+
+        if (bookings.length === 0) {
+          container.innerHTML = `<div class="empty-state">Актуальных ранов по МСК пока нет. Забронируйте первый слот выше!</div>`;
+          return;
+        }
+
+        const grouped = {};
+        bookings.forEach((b) => {
+          if (!grouped[b.date]) grouped[b.date] = [];
+          grouped[b.date].push(b);
+        });
+
+        const sortedDates = Object.keys(grouped).sort();
+
+        sortedDates.forEach((dateStr) => {
+          const groupDiv = document.createElement("div");
+          groupDiv.className = "date-group";
+
+          const headDiv = document.createElement("div");
+          headDiv.className = "date-group-head";
+          headDiv.innerHTML = `
+            <div class="date-badge"><span class="live-dot"></span> ${formatDisplayDate(dateStr)}</div>
+            <button type="button" class="pick-date-link" data-pick-date="${dateStr}">+ Выбрать дату</button>
+          `;
+          groupDiv.appendChild(headDiv);
+
+          const items = grouped[dateStr].sort(
+            (a, b) => (timeToMinutes(a.time) || 0) - (timeToMinutes(b.time) || 0)
+          );
+
+          items.forEach((b, idx) => {
+            const isOwner = b.ownerId === DEVICE_ID;
+            const itemDiv = document.createElement("div");
+            itemDiv.className = "booking-item";
+
+            const actionsHtml = isOwner
+              ? `
+                <div class="booking-actions">
+                  <button type="button" class="act-btn" data-edit-id="${b.id}">Перенести</button>
+                  <button type="button" class="act-btn del" data-del-id="${b.id}">✕</button>
+                </div>
+              `
+              : "";
+
+            const statusBadge = isOwner
+              ? `<span class="owner-badge">Ваша бронь</span>`
+              : `<span class="foreign-badge">Бронь создателя</span>`;
+
+            itemDiv.innerHTML = `
+              <div class="booking-main">
+                <div class="booking-title">${idx + 1}. ${escapeHtml(b.admin)} ${b.time}</div>
+                <div class="booking-meta">КД зона: ${formatKdZone(b.time)} (МСК)</div>
+                ${statusBadge}
+              </div>
+              ${actionsHtml}
+            `;
+            groupDiv.appendChild(itemDiv);
+          });
+
+          container.appendChild(groupDiv);
+        });
+
+        container.querySelectorAll("[data-pick-date]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            dateInput.value = btn.getAttribute("data-pick-date");
+            renderBusyForSelectedDate();
+            clearError();
+            window.scrollTo({ top: 140, behavior: "smooth" });
+          });
+        });
+
+        container.querySelectorAll("[data-edit-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-edit-id");
+            const target = bookings.find((x) => x.id === id);
+            if (!target || target.ownerId !== DEVICE_ID) {
+              showToast("Переносить можно только свою бронь");
+              return;
+            }
+            editingId = id;
+            adminInput.value = target.admin;
+            dateInput.value = target.date;
+            timeInput.value = target.time;
+            submitBookingBtn.textContent = "💾 Сохранить перенос";
+            renderBusyForSelectedDate();
+            renderSuggestions();
+            renderAllAdminsChips();
+            clearError();
+            window.scrollTo({ top: 140, behavior: "smooth" });
+            showToast("Измените дату или время и нажмите «Сохранить перенос»");
+          });
+        });
+
+        container.querySelectorAll("[data-del-id]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-del-id");
+            const target = bookings.find((x) => x.id === id);
+            if (!target || target.ownerId !== DEVICE_ID) {
+              showToast("Удалять можно только свою бронь");
+              return;
+            }
+            bookings = bookings.filter((x) => x.id !== id);
+            saveBookings(bookings);
+            if (editingId === id) {
+              editingId = null;
+              submitBookingBtn.textContent = "✅ Забронировать ран";
+            }
+            renderBusyForSelectedDate();
+            renderSchedule();
+            showToast("Бронь удалена");
+          });
+        });
+      }
+
+      submitBookingBtn.addEventListener("click", () => {
+        clearError();
+        bookings = purgeExpiredMskBookings(loadBookings());
+        saveBookings(bookings);
+
+        const adminName = adminInput.value.trim();
+        const dateVal = dateInput.value;
+        const timeVal = timeInput.value;
+
+        if (!adminName) {
+          showError("Введите имя админа или игровода.");
+          return;
+        }
+        if (!dateVal) {
+          showError("Выберите дату.");
+          return;
+        }
+        const newMins = timeToMinutes(timeVal);
+        if (newMins === null) {
+          showError("Выберите корректное время (например, 15:30).");
+          return;
+        }
+
+        const msk = getMskNow();
+        if (dateVal < msk.dateStr || (dateVal === msk.dateStr && newMins <= msk.totalMinutes)) {
+          showError("Нельзя забронировать прошедшее по МСК время.");
+          return;
+        }
+
+        const sameDayBookings = bookings.filter(
+          (b) => b.date === dateVal && b.id !== editingId
+        );
+
+        for (const b of sameDayBookings) {
+          const existingMins = timeToMinutes(b.time);
+          if (existingMins !== null && Math.abs(existingMins - newMins) < KD_MINUTES) {
+            const earliestAfter = minutesToTime(existingMins + KD_MINUTES);
+            showError(
+              `Конфликт КД 45 мин с бронью на ${b.time} (${b.admin}). Ближайшее свободное время после неё — ${earliestAfter}.`
+            );
+            return;
+          }
+        }
+
+        if (editingId) {
+          const idx = bookings.findIndex((b) => b.id === editingId);
+          if (idx >= 0 && bookings[idx].ownerId === DEVICE_ID) {
+            bookings[idx] = {
+              ...bookings[idx],
+              admin: adminName,
+              date: dateVal,
+              time: timeVal
+            };
+            showToast("Бронь перенесена!");
+          }
+          editingId = null;
+          submitBookingBtn.textContent = "✅ Забронировать ран";
+        } else {
+          bookings.push({
+            id: "bk_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7),
+            admin: adminName,
+            date: dateVal,
+            time: timeVal,
+            ownerId: DEVICE_ID
+          });
+          showToast("Ран забронирован!");
+        }
+
+        saveBookings(bookings);
+        adminInput.value = "";
+        liveSuggestions.style.display = "none";
+        renderAllAdminsChips();
+        renderBusyForSelectedDate();
+        renderSchedule();
+      });
+
+      copyTgPostBtn.addEventListener("click", async () => {
+        bookings = purgeExpiredMskBookings(loadBookings());
+        saveBookings(bookings);
+        renderBusyForSelectedDate();
+        renderSchedule();
+
+        if (bookings.length === 0) {
+          showToast("Список броней пуст");
+          return;
+        }
+
+        const grouped = {};
+        bookings.forEach((b) => {
+          if (!grouped[b.date]) grouped[b.date] = [];
+          grouped[b.date].push(b);
+        });
+
+        const lines = [
+          "📺 *Расписание Ранов (по МСК)*",
+          "Этот пост создан для того чтобы Игроводы могли спокойно брать бронь",
+          ""
+        ];
+
+        Object.keys(grouped)
+          .sort()
+          .forEach((d) => {
+            lines.push(`📅 *${formatDisplayDate(d)}*`);
+            grouped[d]
+              .sort((a, b) => (timeToMinutes(a.time) || 0) - (timeToMinutes(b.time) || 0))
+              .forEach((b, i) => {
+                lines.push(`${i + 1}. ${b.admin} — ${b.time} МСК`);
+              });
+            lines.push("");
+          });
+
+        const textToCopy = lines.join("\n").trim();
+
+        try {
+          await navigator.clipboard.writeText(textToCopy);
+          showToast("Пост для Telegram скопирован!");
+        } catch (e) {
+          const ta = document.createElement("textarea");
+          ta.value = textToCopy;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("Пост для Telegram скопирован!");
+        }
+      });
+
+      adminInput.addEventListener("input", () => {
+        clearError();
+        renderSuggestions();
+        renderAllAdminsChips();
+      });
+
+      adminInput.addEventListener("focus", () => {
+        renderSuggestions();
+      });
+
+      toggleAllAdminsBtn.addEventListener("click", () => {
+        const isOpen = allAdminsPanel.style.display !== "none";
+        allAdminsPanel.style.display = isOpen ? "none" : "block";
+        if (!isOpen) renderAllAdminsChips();
+      });
+
+      setTodayMskBtn.addEventListener("click", () => {
+        const msk = getMskNow();
+        dateInput.value = msk.dateStr;
+        renderBusyForSelectedDate();
+        clearError();
+        showToast(`Выбрано сегодня по МСК: ${formatDisplayDate(msk.dateStr)}`);
+      });
+
+      dateInput.addEventListener("change", () => {
+        clearError();
+        renderBusyForSelectedDate();
+      });
+
+      timeInput.addEventListener("change", () => {
+        clearError();
+      });
+
+      function tickMskClockAndPurge() {
+        const msk = getMskNow();
+        mskLiveBadge.textContent = `🕒 МСК: ${msk.timeStr}`;
+
+        if (msk.dateStr !== lastMskDateStr) {
+          const prevToday = lastMskDateStr;
+          lastMskDateStr = msk.dateStr;
+          if (dateInput.value === prevToday) {
+            dateInput.value = msk.dateStr;
+          }
+        }
+
+        const beforeCount = bookings.length;
+        bookings = purgeExpiredMskBookings(bookings);
+        if (bookings.length !== beforeCount) {
+          saveBookings(bookings);
+          if (editingId && !bookings.some((b) => b.id === editingId)) {
+            editingId = null;
+            submitBookingBtn.textContent = "✅ Забронировать ран";
+          }
+          renderBusyForSelectedDate();
+          renderSchedule();
+        }
+      }
+
+      renderAllAdminsChips();
+      renderBusyForSelectedDate();
+      renderSchedule();
+      tickMskClockAndPurge();
+      setInterval(tickMskClockAndPurge, 15000);
+    })();
+  </script>
+</body>
+</html>
