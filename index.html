@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dandy's World — Бронирование ранов</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Rubik', 'sans-serif'],
+            display: ['Fredoka', 'Rubik', 'sans-serif'],
+          },
+          colors: {
+            ichor: {
+              950: '#0b0914',
+              900: '#130f22',
+              850: '#1a152e',
+              800: '#241d3d',
+            },
+            pastel: {
+              mint: '#86efac',
+              sky: '#7dd3fc',
+              lavender: '#d8b4fe',
+              peach: '#fdba74',
+              rose: '#fda4af',
+              lemon: '#fde047',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0914;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(125, 211, 252, 0.08), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(216, 180, 254, 0.09), transparent 45%),
+        radial-gradient(circle at 50% 85%, rgba(134, 239, 172, 0.07), transparent 50%);
+      color: #f3f4f6;
+      min-height: 100vh;
+    }
+    .glass-card {
+      background: rgba(26, 21, 46, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: rgba(19, 15, 34, 0.6);
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(216, 180, 254, 0.28);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-pastel-lavender/30 selection:text-white">
+  <div class="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+    <!-- Шапка -->
+    <header class="glass-card rounded-3xl p-5 sm:p-6 mb-6 shadow-xl shadow-black/30">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-pastel-lavender/15 text-pastel-lavender border border-pastel-lavender/25 mb-2">
+            <span>DANDY'S WORLD • LIVE SYNC</span>
+          </div>
+          <h1 class="font-display text-2xl sm:text-3xl font-bold tracking-wide text-white">
+            Бронирование ранов
+          </h1>
+          <p class="text-sm text-gray-400 mt-1">
+            Синхронизация в реальном времени • КД между ранами: <span class="text-pastel-mint font-semibold">45 минут</span> • Время: <span class="text-pastel-sky font-semibold">МСК (UTC+3)</span>
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <div id="mskClockBox" class="px-4 py-2.5 rounded-2xl bg-ichor-900/90 border border-white/10 text-right">
+            <div class="text-[11px] uppercase tracking-wider text-gray-400">Сейчас по МСК</div>
+            <div id="mskClock" class="font-mono text-base sm:text-lg font-bold text-pastel-sky">--:--:--</div>
+          </div>
+
+          <div id="syncStatusBox" class="px-3.5 py-2.5 rounded-2xl bg-ichor-900/90 border border-white/10 flex items-center gap-2">
+            <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="syncText" class="text-xs font-medium text-gray-300">Подключение...</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Уведомления -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Форма бронирования -->
+      <section class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 shadow-xl shadow-black/25 h-fit">
+        <h2 class="font-display text-xl font-bold text-white mb-1">Забронировать слот</h2>
+        <p class="text-xs text-gray-400 mb-5">
+          Новый ран должен отстоять от других ранов минимум на 45 минут. Управление этим раном будет закреплено за текущим устройством.
+        </p>
+
+        <form id="bookingForm" class="space-y-4">
+          <div>
+            <label for="adminName" class="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
+              Ник / Имя админа
+            </label>
+            <input
+              type="text"
+              id="adminName"
+              list="adminSuggestions"
+              required
+              maxlength="40"
+              placeholder="Например, Лунии"
+              class="w-full px-4 py-2.5 rounded-xl bg-ichor-900/90 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-pastel-lavender transition"
+            />
+            <datalist id="adminSuggestions"></datalist>
+          </div>
+
+          <div>
+            <label for="runTitle" class="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
+              Тип / Название рана
+            </label>
+            <input
+              type="text"
+              id="runTitle"
+              required
+              maxlength="60"
+              placeholder="Например, Main Hunt / Dandy Run"
+              class="w-full px-4 py-2.5 rounded-xl bg-ichor-900/90 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-pastel-sky transition"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="runDate" class="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
+                Дата (МСК)
+              </label>
+              <input
+                type="date"
+                id="runDate"
+                required
+                class="w-full px-3.5 py-2.5 rounded-xl bg-ichor-900/90 border border-white/10 text-white focus:outline-none focus:border-pastel-mint transition"
+              />
+            </div>
+
+            <div>
+              <label for="runTime" class="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
+                Время (МСК)
+              </label>
+              <input
+                type="time"
+                id="runTime"
+                required
+                class="w-full px-3.5 py-2.5 rounded-xl bg-ichor-900/90 border border-white/10 text-white focus:outline-none focus:border-pastel-mint transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="runNotes" class="block text-xs font-semibold uppercase tracking-wider text-gray-300 mb-1.5">
+              Примечание (необязательно)
+            </label>
+            <input
+              type="text"
+              id="runNotes"
+              maxlength="100"
+              placeholder="Требования, роли, ссылка на сервер..."
+              class="w-full px-4 py-2.5 rounded-xl bg-ichor-900/90 border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-pastel-peach transition"
+            />
+          </div>
+
+          <div id="cooldownPreview" class="p-3 rounded-2xl bg-ichor-900/80 border border-white/10 text-xs text-gray-300">
+            Выберите дату и время по МСК, чтобы проверить КД (45 мин).
+          </div>
+
+          <button
+            type="submit"
+            id="submitBtn"
+            class="w-full py-3 px-4 rounded-2xl font-semibold text-ichor-950 bg-gradient-to-r from-pastel-mint via-pastel-sky to-pastel-lavender hover:opacity-95 active:scale-[0.99] transition shadow-lg shadow-pastel-lavender/15 cursor-pointer"
+          >
+            Добавить бронь
+          </button>
+        </form>
+      </section>
+
+      <!-- Список активных ранов -->
+      <section class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 shadow-xl shadow-black/25">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="font-display text-xl font-bold text-white">Запланированные раны</h2>
+            <p class="text-xs text-gray-400">Прошедшие раны по МСК удаляются автоматически</p>
+          </div>
+          <span id="runsCountBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-pastel-sky/15 text-pastel-sky border border-pastel-sky/25">
+            0 активных
+          </span>
+        </div>
+
+        <div id="runsList" class="space-y-3 custom-scroll max-h-[680px] overflow-y-auto pr-1">
+          <div class="text-center py-12 text-gray-400 text-sm">Загрузка ранов...</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Модалка редактирования времени/данных своего рана -->
+  <div id="editModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-3xl p-6 max-w-md w-full border border-white/15 shadow-2xl">
+      <h3 class="font-display text-xl font-bold text-white mb-1">Редактировать ран</h3>
+      <p class="text-xs text-gray-400 mb-4">Изменение времени также проверяет строгий КД 45 минут.</p>
+      <form id="editForm" class="space-y-3.5">
+        <input type="hidden" id="editRunId" />
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1">Ник админа</label>
+          <input type="text" id="editAdminName" required maxlength="40" class="w-full px-3.5 py-2 rounded-xl bg-ichor-900 border border-white/10 text-white" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1">Название рана</label>
+          <input type="text" id="editRunTitle" required maxlength="60" class="w-full px-3.5 py-2 rounded-xl bg-ichor-900 border border-white/10 text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Дата (МСК)</label>
+            <input type="date" id="editRunDate" required class="w-full px-3 py-2 rounded-xl bg-ichor-900 border border-white/10 text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1">Время (МСК)</label>
+            <input type="time" id="editRunTime" required class="w-full px-3 py-2 rounded-xl bg-ichor-900 border border-white/10 text-white" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1">Примечание</label>
+          <input type="text" id="editRunNotes" maxlength="100" class="w-full px-3.5 py-2 rounded-xl bg-ichor-900 border border-white/10 text-white" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelEditBtn" class="px-4 py-2 rounded-xl text-sm bg-white/10 hover:bg-white/15 text-gray-200 cursor-pointer">
+            Отмена
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-sm font-semibold bg-pastel-lavender text-ichor-950 hover:opacity-95 cursor-pointer">
+            Сохранить
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import {
+      getDatabase,
+      ref,
+      push,
+      set,
+      update,
+      remove,
+      onValue
+    } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js';
+
+    // ЗАМЕНИ НА СВОЙ URL БАЗЫ FIREBASE REALTIME DATABASE
+    const FIREBASE_CONFIG = {
+      databaseURL: 'https://YOUR-PROJECT-ID-default-rtdb.firebaseio.com'
+    };
+
+    const COOLDOWN_MINUTES = 45;
+    const COOLDOWN_MS = COOLDOWN_MINUTES * 60 * 1000;
+    const MSK_OFFSET_MS = 3 * 60 * 60 * 1000; // UTC+3 (МСК)
+    const DEVICE_TOKEN_KEY = 'dw_device_token_v1';
+    const SAVED_ADMIN_KEY = 'dw_saved_admin_v1';
+
+    const app = initializeApp(FIREBASE_CONFIG);
+    const db = getDatabase(app);
+    const runsRef = ref(db, 'dandys_world_runs');
+
+    let latestRuns = [];
+
+    // Скрытый токен устройства без паролей (хранится в localStorage)
+    function getOrCreateDeviceToken() {
+      let token = localStorage.getItem(DEVICE_TOKEN_KEY);
+      if (!token) {
+        const rand = crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`; token = `dev_${rand}`;
+        localStorage.setItem(DEVICE_TOKEN_KEY, token);
+      }
+      return token;
+    }
+
+    const deviceToken = getOrCreateDeviceToken();
+
+    // Показать уведомление
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        info: 'border-pastel-sky/40 text-pastel-sky bg-ichor-850/95',
+        success: 'border-pastel-mint/40 text-pastel-mint bg-ichor-850/95',
+        error: 'border-pastel-rose/40 text-pastel-rose bg-ichor-850/95'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-3 rounded-2xl border text-xs sm:text-sm font-medium shadow-xl pointer-events-auto transition ${colors[type] \vert{}\vert{} colors.info}`; el.textContent = message; container.appendChild(el); setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateY(6px)'; setTimeout(() => el.remove(), 250); }, 3400); }  // Текущее время в МСК в виде псевдо-UTC Date (чтобы удобно брать getUTCFullYear, getUTCHours и т.д.) function getNowMskPseudoDate() { return new Date(Date.now() + MSK_OFFSET_MS); }  // Перевод "Дата (YYYY-MM-DD) + Время (HH:MM) по МСК" в реальный timestamp (ms) function mskDateTimeToTimestamp(dateStr, timeStr) { if (!dateStr \vert{}\vert{} !timeStr) return NaN; const [y, m, d] = dateStr.split('-').map(Number); const [hh, mm] = timeStr.split(':').map(Number); if ([y, m, d, hh, mm].some(Number.isNaN)) return NaN; // В МСК UTC+3, поэтому реальный UTC момент = (y-m-d hh:mm в UTC) - 3 часа return Date.UTC(y, m - 1, d, hh, mm, 0, 0) - MSK_OFFSET_MS; }  // Форматирование timestamp в строку по МСК function formatMskDateTime(ts) { const msk = new Date(ts + MSK_OFFSET_MS); const pad = (n) => String(n).padStart(2, '0'); const day = pad(msk.getUTCDate()); const month = pad(msk.getUTCMonth() + 1); const year = msk.getUTCFullYear(); const hours = pad(msk.getUTCHours()); const mins = pad(msk.getUTCMinutes()); return `${day}.${month}.${year} в ${hours}:${mins} МСК`;
+    }
+
+    function formatMskTimeOnly(ts) {
+      const msk = new Date(ts + MSK_OFFSET_MS);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${pad(msk.getUTCHours())}:${pad(msk.getUTCMinutes())}`;
+    }
+
+    // Установка значений даты и времени по умолчанию (ближайшие 15 мин по МСК)
+    function setDefaultDateTimeInputs() {
+      const now = Date.now();
+      const defaultTs = now + 15 * 60 * 1000;
+      const msk = new Date(defaultTs + MSK_OFFSET_MS);
+      const pad = (n) => String(n).padStart(2, '0');
+      const dateInput = document.getElementById('runDate');
+      const timeInput = document.getElementById('runTime');
+      if (!dateInput.value) {
+        dateInput.value = `${msk.getUTCFullYear()}-${pad(msk.getUTCMonth() + 1)}-${pad(msk.getUTCDate())}`; } if (!timeInput.value) { timeInput.value = `${pad(msk.getUTCHours())}:${pad(msk.getUTCMinutes())}`; } }  // Проверка КД 45 минут (исключая редактируемый ран по ignoreId) function checkCooldownConflict(targetTs, ignoreId = null) { const now = Date.now(); if (targetTs <= now) { return { ok: false, reason: 'Нельзя забронировать ран на уже прошедшее время по МСК.' }; } for (const run of latestRuns) { if (ignoreId && run.id === ignoreId) continue; if (run.startTime <= now) continue; const diff = Math.abs(run.startTime - targetTs); if (diff < COOLDOWN_MS) { const minsLeft = Math.ceil((COOLDOWN_MS - diff) / 60000); return { ok: false, reason: `Конфликт КД 45 мин с раном «${run.title}» (${formatMskTimeOnly(run.startTime)} МСК). Разница должна быть не менее 45 мин (не хватает ~${minsLeft} мин).`
+          };
+        }
+      }
+      return { ok: true, reason: `Слот свободен! КД 45 минут соблюдён.` };
+    }
+
+    function updateCooldownPreview() {
+      const dateStr = document.getElementById('runDate').value;
+      const timeStr = document.getElementById('runTime').value;
+      const box = document.getElementById('cooldownPreview');
+      const ts = mskDateTimeToTimestamp(dateStr, timeStr);
+      if (Number.isNaN(ts)) {
+        box.className = 'p-3 rounded-2xl bg-ichor-900/80 border border-white/10 text-xs text-gray-300';
+        box.textContent = 'Выберите дату и время по МСК, чтобы проверить КД (45 мин).';
+        return;
+      }
+      const res = checkCooldownConflict(ts);
+      if (res.ok) {
+        box.className = 'p-3 rounded-2xl bg-pastel-mint/10 border border-pastel-mint/30 text-xs text-pastel-mint font-medium';
+        box.textContent = `✓ ${res.reason} (${formatMskDateTime(ts)})`;
+      } else {
+        box.className = 'p-3 rounded-2xl bg-pastel-rose/10 border border-pastel-rose/30 text-xs text-pastel-rose font-medium';
+        box.textContent = `✕ ${res.reason}`; } }  // Автоудаление прошедших ранов по МСК async function cleanupExpiredRuns(runsList) { const now = Date.now(); const expired = runsList.filter((r) => typeof r.startTime === 'number' && r.startTime <= now); for (const item of expired) { try { await remove(ref(db, `dandys_world_runs/${item.id}`));
+        } catch (err) {
+          console.error('Ошибка автоудаления рана:', err);
+        }
+      }
+    }
+
+    // Обновление подсказок ников админов
+    function updateAdminSuggestions(runsList) {
+      const datalist = document.getElementById('adminSuggestions');
+      const names = new Set();
+      const saved = localStorage.getItem(SAVED_ADMIN_KEY);
+      if (saved) names.add(saved);
+      runsList.forEach((r) => {
+        if (r.adminName) names.add(r.adminName.trim());
+      });
+      datalist.innerHTML = '';
+      names.forEach((name) => {
+        const opt = document.createElement('option');
+        opt.value = name;
+        datalist.appendChild(opt);
+      });
+    }
+
+    // Рендер списка ранов
+    function renderRuns() {
+      const listEl = document.getElementById('runsList');
+      const countBadge = document.getElementById('runsCountBadge');
+      const now = Date.now();
+
+      const activeRuns = latestRuns
+        .filter((r) => typeof r.startTime === 'number' && r.startTime > now)
+        .sort((a, b) => a.startTime - b.startTime);
+
+      countBadge.textContent = `${activeRuns.length}${declension(activeRuns.length, 'активный', 'активных', 'активных')}`;
+
+      if (activeRuns.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-center py-12 px-4 rounded-2xl bg-ichor-900/50 border border-dashed border-white/10">
+            <p class="text-gray-300 font-medium">Пока нет запланированных ранов</p>
+            <p class="text-xs text-gray-500 mt-1">Создай первый слот слева — он сразу появится у всех админов</p>
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = activeRuns.map((run) => {
+        const isOwner = run.ownerToken && run.ownerToken === deviceToken;
+        const diffMins = Math.max(0, Math.ceil((run.startTime - now) / 60000));
+        const safeAdmin = escapeHtml(run.adminName || 'Админ');
+        const safeTitle = escapeHtml(run.title || 'Ран');
+        const safeNotes = run.notes ? escapeHtml(run.notes) : '';
+
+        return `
+          <div class="p-4 rounded-2xl bg-ichor-900/85 border ${isOwner ? 'border-pastel-lavender/35' : 'border-white/10'} transition">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-display text-lg font-bold text-white">${safeTitle}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pastel-sky/15 text-pastel-sky">
+                  ${formatMskDateTime(run.startTime)}
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-medium bg-white/5 text-gray-300">
+                  через ${diffMins} мин
+                </span>
+                ${isOwner ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-pastel-lavender/20 text-pastel-lavender">Ваш слот</span>` : ''}
+              </div>
+
+              ${
